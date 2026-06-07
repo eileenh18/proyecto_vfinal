@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registro Bullying</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background-color: #90CAF9;
+        text-align: center;
+    }
+
+    .contenedor {
+        background: white;
+        width: 350px;
+        margin: auto;
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    h2 {
+        color: #0D47A1;
+    }
+
+    input {
+        width: 90%;
+        padding: 8px;
+        margin: 5px 0;
+    }
+
+    button {
+        width: 45%;
+        padding: 10px;
+        margin: 10px 5px;
+        background-color: #2196F3;
+        color: white;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #0D47A1;
+    }
+
+    .botones {
+        display: flex;
+        justify-content: center;
+    }
+
+    textarea {
+        width: 95%;
+        height: 200px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="contenedor" id="app"></div>
+
+<script>
+const passwordAdmin = "ad1234";
+
+function menu() {
+    document.getElementById("app").innerHTML = `
+        <h2>Selecciona una opción</h2>
+        <button onclick="victima()">Víctima</button><br>
+        <button onclick="testigo()">Testigo</button><br>
+        <button onclick="admin()">Administrador</button>
+    `;
+}
+
+function victima() {
+    document.getElementById("app").innerHTML = `
+        <h2>VÍCTIMA</h2>
+        <input id="nombre" placeholder="Nombre (opcional)">
+        <input id="lugar" placeholder="Lugar">
+        <input id="tipo" placeholder="Tipo de bullying">
+        <input id="grupo" placeholder="Grupo del agresor">
+        <div class="botones">
+            <button onclick="guardarVictima()">Guardar</button>
+            <button onclick="menu()">Menú</button>
+        </div>
+    `;
+}
+
+function guardarVictima() {
+    let datos = JSON.parse(localStorage.getItem("victimas")) || [];
+    datos.push({
+        nombre: nombre.value,
+        lugar: lugar.value,
+        tipo: tipo.value,
+        grupo: grupo.value
+    });
+    localStorage.setItem("victimas", JSON.stringify(datos));
+    menu();
+}
+
+function testigo() {
+    document.getElementById("app").innerHTML = `
+        <h2>TESTIGO</h2>
+        <input id="lugar" placeholder="Lugar">
+        <input id="tipo" placeholder="Tipo de bullying">
+        <input id="intervino" placeholder="¿Intervino? si/no">
+        <input id="grupo" placeholder="Grupo del agresor">
+        <div class="botones">
+            <button onclick="guardarTestigo()">Guardar</button>
+            <button onclick="menu()">Menú</button>
+        </div>
+    `;
+}
+
+function guardarTestigo() {
+    let datos = JSON.parse(localStorage.getItem("testigos")) || [];
+    datos.push({
+        lugar: lugar.value,
+        tipo: tipo.value,
+        intervino: intervino.value,
+        grupo: grupo.value
+    });
+    localStorage.setItem("testigos", JSON.stringify(datos));
+    menu();
+}
+
+function admin() {
+    document.getElementById("app").innerHTML = `
+        <h2>Administrador</h2>
+        <input type="password" id="pass" placeholder="Contraseña">
+        <button onclick="verificar()">Ingresar</button>
+        <button onclick="menu()">Menú</button>
+    `;
+}
+
+function verificar() {
+    if (pass.value === passwordAdmin) {
+        mostrarRegistros();
+    } else {
+        alert("Contraseña incorrecta");
+    }
+}
+
+function mostrarRegistros() {
+    let v = JSON.parse(localStorage.getItem("victimas")) || [];
+    let t = JSON.parse(localStorage.getItem("testigos")) || [];
+
+    let texto = "=== VÍCTIMAS ===\n";
+    v.forEach(x => {
+        texto += `Nombre: ${x.nombre}, Lugar: ${x.lugar}, Tipo: ${x.tipo}, Grupo: ${x.grupo}\n`;
+    });
+
+    texto += "\n=== TESTIGOS ===\n";
+    t.forEach(x => {
+        texto += `Lugar: ${x.lugar}, Tipo: ${x.tipo}, Intervino: ${x.intervino}, Grupo: ${x.grupo}\n`;
+    });
+
+    document.getElementById("app").innerHTML = `
+        <h2>REGISTROS</h2>
+        <textarea readonly>${texto}</textarea>
+        <button onclick="menu()">Menú</button>
+    `;
+}
+
+menu();
+</script>
+
+</body>
+</html>
